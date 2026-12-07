@@ -126,6 +126,11 @@ main h2 { margin-bottom: 25px; }
   background: #eee;
 }
 
+.empty {
+  color: #777;
+  padding: 15px 0;
+}
+
 .total {
   text-align: right;
   font-size: 23px;
@@ -176,11 +181,6 @@ main h2 { margin-bottom: 25px; }
   font-size: 17px;
 }
 
-.empty {
-  color: #777;
-  padding: 15px 0;
-}
-
 footer {
   background: #241c18;
   color: white;
@@ -191,6 +191,7 @@ footer {
 
 @media (max-width: 600px) {
   .hero h2 { font-size: 29px; }
+
   .cart-item {
     flex-wrap: wrap;
   }
@@ -275,15 +276,20 @@ footer {
 
 <script>
 
-// NÚMERO DO WHATSAPP DA LANCHONETE
+// ======================================
+// CONFIGURAÇÕES DA LANCHONETE
+// ======================================
+
 const whatsapp = "5583998602434";
 
+// ======================================
 // CADASTRO DOS PRODUTOS
-// Para adicionar ou editar produtos, altere esta lista.
+// ======================================
 
 const products = [
   {
     id: 1,
+    emoji: "🍔",
     name: "Hambúrguer Artesanal",
     description: "Pão, carne, queijo e molho especial.",
     price: 22.90,
@@ -291,6 +297,7 @@ const products = [
   },
   {
     id: 2,
+    emoji: "🍟",
     name: "Batata Frita",
     description: "Batatas crocantes e sequinhas.",
     price: 14.90,
@@ -298,6 +305,7 @@ const products = [
   },
   {
     id: 3,
+    emoji: "🍕",
     name: "Pizza Especial",
     description: "Pizza saborosa com queijo e tomate.",
     price: 39.90,
@@ -305,6 +313,7 @@ const products = [
   },
   {
     id: 4,
+    emoji: "🥤",
     name: "Milkshake de Chocolate",
     description: "Milkshake cremoso de chocolate.",
     price: 12.00,
@@ -319,18 +328,23 @@ const money = value => value.toLocaleString("pt-BR", {
   currency: "BRL"
 });
 
+// ======================================
 // MOSTRAR PRODUTOS
+// ======================================
+
 function renderProducts() {
+
   const container = document.getElementById("products");
   container.innerHTML = "";
 
   products.forEach(product => {
+
     const card = document.createElement("article");
     card.className = "product";
 
     card.innerHTML = `
       <img src="${product.image}" alt="${product.name}">
-      <h3>${product.name}</h3>
+      <h3>${product.emoji} ${product.name}</h3>
       <p>${product.description}</p>
       <strong>${money(product.price)}</strong>
       <button type="button" data-id="${product.id}">
@@ -346,8 +360,12 @@ function renderProducts() {
   });
 }
 
-// ADICIONAR PRODUTO
+// ======================================
+// ADICIONAR AO CARRINHO
+// ======================================
+
 function addToCart(id) {
+
   const item = cart.find(product => product.id === id);
 
   if (item) {
@@ -359,8 +377,12 @@ function addToCart(id) {
   renderCart();
 }
 
+// ======================================
 // ALTERAR QUANTIDADE
+// ======================================
+
 function changeQuantity(id, amount) {
+
   const item = cart.find(product => product.id === id);
 
   if (!item) return;
@@ -374,31 +396,51 @@ function changeQuantity(id, amount) {
   renderCart();
 }
 
+// ======================================
 // REMOVER PRODUTO
+// ======================================
+
 function removeFromCart(id) {
+
   cart = cart.filter(product => product.id !== id);
+
   renderCart();
 }
 
+// ======================================
 // ATUALIZAR CARRINHO
+// ======================================
+
 function renderCart() {
+
   const container = document.getElementById("cart-items");
-  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const count = cart.reduce(
+    (sum, item) => sum + item.quantity, 0
+  );
 
   document.getElementById("count").textContent = count;
 
   if (cart.length === 0) {
-    container.innerHTML = '<p class="empty">Seu carrinho está vazio.</p>';
+
+    container.innerHTML =
+      '<p class="empty">Seu carrinho está vazio.</p>';
+
     document.getElementById("total").textContent = money(0);
+
     return;
   }
 
   let total = 0;
+
   container.innerHTML = "";
 
   cart.forEach(item => {
+
     const product = products.find(p => p.id === item.id);
+
     const subtotal = product.price * item.quantity;
+
     total += subtotal;
 
     const row = document.createElement("div");
@@ -406,20 +448,23 @@ function renderCart() {
 
     row.innerHTML = `
       <div>
-        <strong>${product.name}</strong>
+        <strong>${product.emoji} ${product.name}</strong>
         <p>${money(subtotal)}</p>
       </div>
 
       <div class="cart-actions">
+
         <button type="button" class="remove"
           data-action="minus">−</button>
 
         <span>${item.quantity}</span>
 
-        <button type="button" data-action="plus">+</button>
+        <button type="button"
+          data-action="plus">+</button>
 
         <button type="button" class="remove"
           data-action="delete">Excluir</button>
+
       </div>
     `;
 
@@ -438,15 +483,20 @@ function renderCart() {
   document.getElementById("total").textContent = money(total);
 }
 
-// MOSTRAR OU ESCONDER ENDEREÇO
+// ======================================
+// ENTREGA OU RETIRADA
+// ======================================
+
 const delivery = document.getElementById("delivery");
 const address = document.getElementById("address");
 const addressField = document.getElementById("address-field");
 
 function updateDelivery() {
+
   const isDelivery = delivery.value === "Entrega";
 
   addressField.style.display = isDelivery ? "block" : "none";
+
   address.required = isDelivery;
 
   if (!isDelivery) {
@@ -455,63 +505,110 @@ function updateDelivery() {
 }
 
 delivery.addEventListener("change", updateDelivery);
+
 updateDelivery();
 
+// ======================================
 // FINALIZAR PEDIDO PELO WHATSAPP
+// ======================================
+
 document.getElementById("order-form")
   .addEventListener("submit", function(event) {
 
     event.preventDefault();
 
     if (cart.length === 0) {
+
       alert("Adicione pelo menos um produto ao carrinho.");
+
       return;
     }
 
     const name = document.getElementById("customer").value.trim();
+
     const type = delivery.value;
+
     const customerAddress = address.value.trim();
+
     const notes = document.getElementById("notes").value.trim();
 
     let total = 0;
 
+    // CABEÇALHO
+
     let message = "🍔 *NOVO PEDIDO - SABOR DA CASA*\n\n";
 
     message += "👤 *Cliente:* " + name + "\n";
-    message += "📦 *Modalidade:* " + type + "\n";
+
+    message += "🛵 *Modalidade:* " + type + "\n";
 
     if (type === "Entrega") {
+
       message += "📍 *Endereço:* " + customerAddress + "\n";
+
     }
 
-    message += "\n*ITENS DO PEDIDO:*\n";
+    // ITENS
+
+    message += "\n━━━━━━━━━━━━━━━━━━\n";
+
+    message += "🛒 *ITENS DO PEDIDO*\n";
+
+    message += "━━━━━━━━━━━━━━━━━━\n";
 
     cart.forEach(item => {
+
       const product = products.find(p => p.id === item.id);
+
       const subtotal = product.price * item.quantity;
 
       total += subtotal;
 
-      message += "\n• " + product.name;
-      message += "\n  Quantidade: " + item.quantity;
-      message += "\n  Subtotal: " + money(subtotal) + "\n";
+      message += "\n" + product.emoji + " *" + product.name + "*\n";
+
+      message += "   Quantidade: " + item.quantity + "\n";
+
+      message += "   Subtotal: " + money(subtotal) + "\n";
+
     });
 
-    message += "\n💰 *TOTAL: " + money(total) + "*\n";
+    // TOTAL
+
+    message += "\n━━━━━━━━━━━━━━━━━━\n";
+
+    message += "💰 *TOTAL: " + money(total) + "*\n";
+
+    message += "━━━━━━━━━━━━━━━━━━\n";
+
+    // OBSERVAÇÕES
 
     if (notes) {
+
       message += "\n📝 *Observações:* " + notes + "\n";
+
     }
 
+    // FINALIZAÇÃO
+
+    message += "\n❤️ Obrigado pela preferência!";
+
     message += "\nAguardo a confirmação do pedido!";
+
+    // ABRIR WHATSAPP
 
     const url = "https://wa.me/" + whatsapp +
       "?text=" + encodeURIComponent(message);
 
     window.open(url, "_blank");
+
   });
 
+// ======================================
+// INICIALIZAÇÃO
+// ======================================
+
 renderProducts();
+
 renderCart();
 
 </script>
