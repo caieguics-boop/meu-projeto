@@ -196,6 +196,64 @@ footer {
     flex-wrap: wrap;
   }
 }
+
+/* AVISO DE FUNCIONAMENTO */
+.opening-hours {
+  max-width: 900px;
+  margin: 25px auto 0;
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 14px #00000012;
+  text-align: center;
+  color: #29231f;
+}
+.opening-hours h3 { margin-bottom: 8px; }
+.opening-hours .hours { font-weight: bold; color: #a94420; }
+.status-line { margin-top: 8px; font-weight: bold; }
+.status-line.open { color: #16803c; }
+.status-line.closed { color: #b42318; }
+.closed-notice {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #fff0ed;
+  color: #9f251b;
+  font-weight: normal;
+}
+.closed-notice.visible { display: block; }
+
+/* NOTIFICAÇÃO DE ITEM ADICIONADO */
+#cart-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 20px);
+  z-index: 9999;
+  width: calc(100% - 32px);
+  max-width: 420px;
+  padding: 15px 18px;
+  border-radius: 12px;
+  background: #241c18;
+  color: white;
+  box-shadow: 0 8px 28px #00000035;
+  text-align: center;
+  font-weight: bold;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s ease, transform .25s ease, visibility .25s;
+}
+#cart-toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
 </style>
 </head>
 
@@ -210,6 +268,14 @@ footer {
   <h2>Seu lanche favorito está aqui!</h2>
   <p>Escolha seus produtos e peça pelo WhatsApp.</p>
   <a href="#cardapio">Ver cardápio</a>
+</section>
+
+
+<section class="opening-hours" aria-live="polite">
+  <h3>🕒 Horário de funcionamento</h3>
+  <p>Atendemos todos os dias, das <span class="hours">18:00 às 23:00</span>.</p>
+  <p id="business-status" class="status-line">Verificando horário...</p>
+  <div id="closed-notice" class="closed-notice"></div>
 </section>
 
 <main id="cardapio">
@@ -274,6 +340,8 @@ footer {
   <p>© 2026 Sabor da Casa - Todos os direitos reservados.</p>
 </footer>
 
+<div id="cart-toast" role="status" aria-live="polite"></div>
+
 <script>
 
 // ======================================
@@ -321,7 +389,92 @@ const products = [
   }
 ];
 
+
 let cart = [];
+
+const OPEN_HOUR = 18;
+const CLOSE_HOUR = 23;
+let toastTimeout;
+
+function getSaoPauloTime() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "America/Sao_Paulo",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date());
+
+  const hour = Number(parts.find(part => part.type === "hour").value);
+  const minute = Number(parts.find(part => part.type === "minute").value);
+  return { hour, minute, minutes: hour * 60 + minute };
+}
+
+function isBusinessOpen() {
+  const now = getSaoPauloTime();
+  return now.minutes >= OPEN_HOUR * 60 && now.minutes < CLOSE_HOUR * 60;
+}
+
+function updateBusinessStatus() {
+  const status = document.getElementById("business-status");
+  const notice = document.getElementById("closed-notice");
+  const isOpen = isBusinessOpen();
+
+  status.classList.toggle("open", isOpen);
+  status.classList.toggle("closed", !isOpen);
+
+  if (isOpen) {
+    status.textContent = "🟢 Estamos abertos! Pode fazer seu pedido.";
+    notice.classList.remove("visible");
+    notice.textContent = "";
+  } else {
+    const now = getSaoPauloTime();
+    const returnMessage = now.hour < OPEN_HOUR
+      ? "Voltaremos a funcionar hoje às 18:00."
+      : "Voltaremos a funcionar amanhã às 18:00.";
+
+    status.textContent = "🔴 Estamos fechados no momento.";
+    notice.textContent = returnMessage + " Não estamos recebendo pedidos agora.";
+    notice.classList.add("visible");
+  }
+
+  // Atualiza os controles de compra conforme o horário.
+  document.querySelectorAll(".product button").forEach(button => {
+    button.disabled = !isOpen;
+    button.textContent = isOpen ? "Adicionar ao carrinho" : "Fechado no momento";
+  });
+
+  const checkoutButton = document.querySelector("#order-form button[type='submit']");
+  if (checkoutButton) {
+    checkoutButton.disabled = !isOpen;
+    checkoutButton.textContent = isOpen
+      ? "📱 Finalizar pedido pelo WhatsApp"
+      : "🔒 Pedidos fechados no momento";
+  }
+
+  const checkoutForm = document.getElementById("order-form");
+  if (checkoutForm) {
+    checkoutForm.querySelectorAll("input, select, textarea").forEach(field => {
+      field.disabled = !isOpen;
+    });
+  }
+
+  // Impede também alterações no carrinho enquanto a loja estiver fechada.
+  document.querySelectorAll("#cart .cart-actions button").forEach(button => {
+    button.disabled = !isOpen;
+  });
+}
+
+function showCartToast(productName) {
+  const toast = document.getElementById("cart-toast");
+  toast.textContent = "✅ " + productName + " adicionado ao carrinho!";
+  toast.classList.add("show");
+
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2600);
+}
+
 
 const money = value => value.toLocaleString("pt-BR", {
   style: "currency",
@@ -366,6 +519,16 @@ function renderProducts() {
 
 function addToCart(id) {
 
+  if (!isBusinessOpen()) {
+    updateBusinessStatus();
+    alert("Estamos fechados no momento. Voltaremos a funcionar " +
+      (getSaoPauloTime().hour < OPEN_HOUR ? "hoje" : "amanhã") + " às 18:00.");
+    return;
+  }
+
+  const productAdded = products.find(product => product.id === id);
+  if (!productAdded) return;
+
   const item = cart.find(product => product.id === id);
 
   if (item) {
@@ -375,6 +538,7 @@ function addToCart(id) {
   }
 
   renderCart();
+  showCartToast(productAdded.name);
 }
 
 // ======================================
@@ -382,6 +546,8 @@ function addToCart(id) {
 // ======================================
 
 function changeQuantity(id, amount) {
+
+  if (!isBusinessOpen()) return;
 
   const item = cart.find(product => product.id === id);
 
@@ -401,6 +567,8 @@ function changeQuantity(id, amount) {
 // ======================================
 
 function removeFromCart(id) {
+
+  if (!isBusinessOpen()) return;
 
   cart = cart.filter(product => product.id !== id);
 
@@ -517,6 +685,15 @@ document.getElementById("order-form")
 
     event.preventDefault();
 
+    if (!isBusinessOpen()) {
+      updateBusinessStatus();
+      alert("Estamos fechados no momento. Não estamos recebendo pedidos. " +
+        (getSaoPauloTime().hour < OPEN_HOUR
+          ? "Voltaremos hoje às 18:00."
+          : "Voltaremos amanhã às 18:00."));
+      return;
+    }
+
     if (cart.length === 0) {
 
       alert("Adicione pelo menos um produto ao carrinho.");
@@ -610,6 +787,10 @@ document.getElementById("order-form")
 renderProducts();
 
 renderCart();
+updateBusinessStatus();
+
+// Atualiza automaticamente quando o horário de funcionamento mudar.
+setInterval(updateBusinessStatus, 30000);
 
 </script>
 
