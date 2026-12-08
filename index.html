@@ -81,6 +81,16 @@ main h2 { margin-bottom: 25px; }
   object-fit: cover;
 }
 
+.product-image-fallback {
+  width: 100%;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fff0dc, #ffe0b2);
+  font-size: 76px;
+}
+
 .product h3, .product p, .product strong {
   display: block;
   margin: 12px 16px;
@@ -254,6 +264,93 @@ button:disabled {
   cursor: not-allowed;
 }
 
+
+/* UPGRADES: CARRINHO LATERAL */
+header { gap: 15px; }
+.header-actions { display:flex; align-items:center; gap:14px; }
+.header-cart { background:#ffb347; white-space:nowrap; padding:10px 14px; }
+.header-cart span { display:inline-flex; min-width:22px; height:22px; border-radius:50%; background:#241c18; color:#fff; align-items:center; justify-content:center; margin-left:5px; }
+.cart-overlay {
+  position:fixed; inset:0; background:#0008; z-index:5000;
+  opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s;
+}
+.cart-overlay.open { opacity:1; visibility:visible; }
+.cart-drawer {
+  position:absolute; top:0; right:0; width:min(520px, 100%); height:100%;
+  overflow-y:auto; background:#fffaf4; padding:22px;
+  transform:translateX(100%); transition:transform .28s ease;
+  box-shadow:-8px 0 30px #0002;
+}
+.cart-overlay.open .cart-drawer { transform:translateX(0); }
+.drawer-heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.drawer-heading h2 { margin:0; }
+.close-cart { background:#eee; padding:9px 13px; font-size:18px; }
+#cart, #checkout { margin-top:15px; padding:20px; }
+#cart { margin-top:0; }
+body.drawer-open { overflow:hidden; }
+
+/* CATEGORIAS E PERSONALIZACAO */
+.category-list { display:flex; flex-wrap:wrap; gap:9px; margin:0 0 18px; }
+.category-list button { background:#eee; color:#29231f; padding:10px 15px; }
+.category-list button.active { background:#a94420; color:#fff; }
+.product-category { display:inline-block; margin:0 16px 8px; color:#8b5e3c; font-size:13px; font-weight:bold; }
+.customize-overlay { position:fixed; inset:0; z-index:7000; background:#0009; display:none; align-items:center; justify-content:center; padding:16px; }
+.customize-overlay.open { display:flex; }
+.customize-panel { background:#fffaf4; width:min(520px,100%); max-height:90vh; overflow:auto; border-radius:15px; padding:22px; }
+.customize-panel h2 { margin-bottom:8px; }
+.customize-panel .option-group { margin:18px 0; }
+.customize-panel .option-group h3 { margin-bottom:9px; font-size:16px; }
+.customize-panel label.option { display:flex; align-items:center; gap:9px; padding:7px 0; }
+.customize-panel input[type=checkbox] { width:18px; height:18px; }
+.customize-panel textarea { width:100%; min-height:75px; padding:11px; border:1px solid #ddd; border-radius:8px; font:inherit; }
+.customize-actions { display:flex; gap:9px; margin-top:18px; }
+.customize-actions button { flex:1; }
+.history-section { margin:22px 0; background:#fff; border-radius:12px; padding:18px; box-shadow:0 3px 14px #0000000d; }
+.history-order { border-top:1px solid #eee; padding:13px 0; }
+.history-order button { margin-top:8px; }
+.history-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.clear-history { background:#eee; color:#29231f; padding:8px 11px; font-size:13px; }
+.history-muted { color:#777; font-size:13px; }
+.cart-item small { display:block; color:#777; margin-top:4px; }
+/* PESQUISA */
+.search-box { display:flex; gap:8px; margin:0 0 18px; }
+.search-box input { flex:1; min-width:0; padding:14px; border:1px solid #ddd; border-radius:9px; font-size:16px; }
+.clear-search { background:#eee; }
+.repeat-order { margin:0 0 20px; background:#241c18; color:#fff; }
+.product.no-results { display:none; }
+
+/* PAGAMENTO E IMPRESSÃO */
+#print-order, .print-button { width:100%; margin-top:10px; background:#eee; color:#29231f; }
+#change-field { margin-top:-5px; }
+#change-for { width:100%; padding:13px; border:1px solid #ddd; border-radius:8px; font-size:16px; }
+#print-area { display:none; }
+.qr-section { text-align:center; padding:35px 20px; margin:30px 7%; background:#fff; border-radius:14px; box-shadow:0 3px 14px #00000012; }
+.qr-section h2 { margin-bottom:10px; }
+.qr-section img { width:190px; height:190px; margin:18px auto 10px; display:block; }
+.qr-url { color:#777; font-size:13px; }
+
+@media (max-width:600px) {
+  header { flex-wrap:wrap; }
+  .header-actions { width:100%; justify-content:space-between; }
+  .cart-drawer { padding:14px; }
+  .qr-section { margin-left:4%; margin-right:4%; }
+}
+
+@media print {
+  body * { visibility:hidden !important; }
+  #print-area, #print-area * { visibility:visible !important; }
+  #print-area {
+    display:block !important; position:absolute; left:0; top:0; width:100%;
+    padding:20px; color:#000; font-family:Arial,sans-serif;
+  }
+  #print-area h1 { font-size:22px; margin-bottom:8px; }
+  #print-area p { margin:6px 0; }
+  #print-area .print-divider { border-top:1px dashed #333; margin:12px 0; }
+  #print-area table { width:100%; border-collapse:collapse; margin-top:10px; }
+  #print-area td { padding:7px 2px; border-bottom:1px solid #ddd; }
+  #print-area .print-total { text-align:right; font-size:19px; font-weight:bold; margin-top:14px; }
+}
+
 </style>
 </head>
 
@@ -261,7 +358,12 @@ button:disabled {
 
 <header>
   <h1>🍔 Sabor da Casa</h1>
-  <span>Cardápio Online</span>
+  <div class="header-actions">
+    <span>Cardápio Online</span>
+    <button type="button" class="header-cart" id="open-cart">
+      🛒 Carrinho <span id="header-count">0</span>
+    </button>
+  </div>
 </header>
 
 <section class="hero">
@@ -273,7 +375,7 @@ button:disabled {
 
 <section class="opening-hours" aria-live="polite">
   <h3>🕒 Horário de funcionamento</h3>
-  <p>Atendemos todos os dias, das <span class="hours">18:00 às 23:00</span>.</p>
+  <p>Atendemos todos os dias, das <span class="hours">08:00 às 11:00</span> e das <span class="hours">18:00 às 23:00</span>.</p>
   <p id="business-status" class="status-line">Verificando horário...</p>
   <div id="closed-notice" class="closed-notice"></div>
 </section>
@@ -282,8 +384,27 @@ button:disabled {
 
 <h2>🍟 Nosso Cardápio</h2>
 
+<div class="search-box">
+  <input id="product-search" type="search" placeholder="🔎 Pesquisar lanches, bebidas..." aria-label="Pesquisar produtos">
+  <button type="button" id="clear-search" class="clear-search">Limpar</button>
+</div>
+<div class="category-list" id="category-list" aria-label="Categorias do cardápio"></div>
+<button type="button" id="repeat-order" class="repeat-order" hidden>🔁 Pedir novamente meu último pedido</button>
+<section class="history-section" id="order-history">
+  <div class="history-heading"><h3>📋 Meus pedidos anteriores</h3><button type="button" id="clear-history" class="clear-history">Limpar histórico</button></div>
+  <div id="history-list"><p class="history-muted">Os pedidos que você finalizar pelo WhatsApp aparecerão aqui neste dispositivo.</p></div>
+</section>
 <div class="products" id="products"></div>
 
+<!-- O carrinho e o checkout ficam no painel lateral. -->
+</main>
+
+<div id="cart-overlay" class="cart-overlay" aria-hidden="true">
+  <aside id="cart-drawer" class="cart-drawer" aria-label="Carrinho e finalização do pedido">
+    <div class="drawer-heading">
+      <h2>🛒 Seu pedido</h2>
+      <button type="button" id="close-cart" class="close-cart" aria-label="Fechar carrinho">✕</button>
+    </div>
 <section id="cart">
   <h2>🛒 Meu Carrinho (<span id="count">0</span>)</h2>
 
@@ -308,6 +429,11 @@ button:disabled {
     </div>
 
     <div class="field">
+      <label for="phone">Seu WhatsApp / telefone</label>
+      <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(83) 99999-9999" maxlength="15" required>
+    </div>
+
+    <div class="field">
       <label for="delivery">Como deseja receber?</label>
       <select id="delivery" required>
         <option value="Entrega">Entrega</option>
@@ -322,6 +448,20 @@ button:disabled {
     </div>
 
     <div class="field">
+      <label for="payment">Forma de pagamento</label>
+      <select id="payment" required>
+        <option value="Pix">Pix</option>
+        <option value="Dinheiro">Dinheiro</option>
+        <option value="Cartão">Cartão</option>
+      </select>
+    </div>
+
+    <div class="field" id="change-field" style="display:none;">
+      <label for="change-for">Precisa de troco para quanto?</label>
+      <input id="change-for" type="number" min="0" step="0.01" placeholder="Ex.: 50,00">
+    </div>
+
+    <div class="field">
       <label for="notes">Observações do pedido</label>
       <textarea id="notes"
         placeholder="Ex.: sem cebola, ponto da carne, etc."></textarea>
@@ -330,15 +470,39 @@ button:disabled {
     <button class="whatsapp" type="submit">
       📱 Finalizar pedido pelo WhatsApp
     </button>
+    <button type="button" id="print-order" class="print-button">
+      🖨️ Imprimir pedido
+    </button>
 
   </form>
 </section>
+  </aside>
+</div>
 
-</main>
+<div class="customize-overlay" id="customize-overlay" aria-hidden="true">
+  <section class="customize-panel" role="dialog" aria-modal="true" aria-labelledby="customize-title">
+    <h2 id="customize-title">Personalize seu pedido</h2>
+    <p id="customize-product-description"></p>
+    <div id="customize-options"></div>
+    <div class="customize-actions">
+      <button type="button" class="close-cart" id="cancel-customize">Cancelar</button>
+      <button type="button" id="confirm-customize">Adicionar ao carrinho</button>
+    </div>
+  </section>
+</div>
+
+<section class="qr-section">
+  <h2>📲 Acesse nosso cardápio pelo QR Code</h2>
+  <p>Aponte a câmera do celular para abrir o cardápio online.</p>
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARgAAAEYAQAAAACv9dQhAAABrklEQVR4nO2ZwYoDMQxDn8r8/y9rD7Yz090uPdVjaNJSQhBUGMeyHJm36/EesjEbszEv1gEotgZkkAW+nE7j3B0fDCCELQNYcp3O49weHwQGS5VE1jqdx/k+TImZ5H8xnXzuxxyXvYi8+S350zj3x8fnr4WIQl1xmsa5PT4pVYrqbFnWOp3HuRPzVGhC2f9csWmcuzHKDz6/qV+6g880jE8pvyxhRTJN5NyFWfVZYEV/6Kg8qs00zu0YKR2FFCERyIZookdybsTIRpSjQJE49TuTcyfGKDOFsKbIjhK9/QUg7MgXhwFzJtLWr+h/lnqFZuXVcjWM0zj3z39Cv+KSRQtNhe7L5z8PwFZWIEtnpXZ11xM5d2EOQr/WvBBjsgvyrj8P0rLLrjIkRbGug4mcuzA1cE5Xmv1hds7u5zMNc/XvypsVVmMN6sdx7sRge+0A10Fpme1pnNv96XqpCJ+RLdAtfKZhru8XcjgxSz77oXmc++MTK/rBZbxUcZvG+S5M9IgiXsLIGcdszp/GPL9flEFVmg62/4Lz/YIaO0NK/df7r6f3iw//18ZszLdhfgA/ibgrxV1OLgAAAABJRU5ErkJggg==" alt="QR Code para acessar o cardápio Sabor da Casa">
+  <p class="qr-url">meu-projeto.caiegui27.workers.dev</p>
+</section>
 
 <footer>
   <p>© 2026 Sabor da Casa - Todos os direitos reservados.</p>
 </footer>
+
+<div id="print-area"></div>
 
 <div id="cart-toast" role="status" aria-live="polite"></div>
 
@@ -356,44 +520,39 @@ const whatsapp = "5583998602434";
 
 const products = [
   {
-    id: 1,
-    emoji: "🍔",
-    name: "Hambúrguer Artesanal",
-    description: "Pão, carne, queijo e molho especial.",
-    price: 22.90,
-    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"
+    id: 1, category: "Hambúrgueres", emoji: "🍔",
+    name: "Hambúrguer Artesanal", description: "Pão, carne, queijo e molho especial.", price: 22.90,
+    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600",
+    ingredients: ["Cebola", "Tomate", "Alface", "Queijo", "Molho especial"],
+    extras: [{ name: "Bacon", price: 4 }, { name: "Cheddar extra", price: 3 }, { name: "Hambúrguer extra", price: 8 }]
   },
   {
-    id: 2,
-    emoji: "🍟",
-    name: "Batata Frita",
-    description: "Batatas crocantes e sequinhas.",
-    price: 14.90,
-    image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600"
+    id: 2, category: "Porções", emoji: "🍟",
+    name: "Batata Frita", description: "Batatas crocantes e sequinhas.", price: 14.90,
+    image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600",
+    ingredients: ["Sal", "Cheiro-verde"], extras: [{ name: "Cheddar", price: 4 }, { name: "Bacon", price: 4 }]
   },
   {
-    id: 3,
-    emoji: "🍕",
-    name: "Pizza Especial",
-    description: "Pizza saborosa com queijo e tomate.",
-    price: 39.90,
-    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600"
+    id: 3, category: "Pizzas", emoji: "🍕",
+    name: "Pizza Especial", description: "Pizza saborosa com queijo e tomate.", price: 39.90,
+    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600",
+    ingredients: ["Queijo", "Tomate", "Orégano"], extras: [{ name: "Borda recheada", price: 7 }, { name: "Queijo extra", price: 5 }]
   },
   {
-    id: 4,
-    emoji: "🥤",
-    name: "Milkshake de Chocolate",
-    description: "Milkshake cremoso de chocolate.",
-    price: 12.00,
-    image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600"
+    id: 4, category: "Bebidas", emoji: "🥤",
+    name: "Milkshake de Chocolate", description: "Milkshake cremoso de chocolate.", price: 12.00,
+    image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600",
+    ingredients: [], extras: [{ name: "Chantilly", price: 2 }, { name: "Calda extra", price: 2 }]
   }
 ];
 
 
 let cart = [];
 
-const OPEN_HOUR = 18;
-const CLOSE_HOUR = 23;
+const OPEN_PERIODS = [
+  { start: 8 * 60, end: 11 * 60 },
+  { start: 18 * 60, end: 23 * 60 }
+];
 let toastTimeout;
 
 function getSaoPauloTime() {
@@ -411,7 +570,15 @@ function getSaoPauloTime() {
 
 function isBusinessOpen() {
   const now = getSaoPauloTime();
-  return now.minutes >= OPEN_HOUR * 60 && now.minutes < CLOSE_HOUR * 60;
+  return OPEN_PERIODS.some(period => now.minutes >= period.start && now.minutes < period.end);
+}
+
+function getNextOpeningMessage() {
+  const now = getSaoPauloTime();
+  if (now.minutes < 8 * 60) return "Voltaremos a funcionar hoje às 08:00.";
+  if (now.minutes >= 11 * 60 && now.minutes < 18 * 60) return "Voltaremos a funcionar hoje às 18:00.";
+  if (now.minutes >= 23 * 60) return "Voltaremos a funcionar amanhã às 08:00.";
+  return "Voltaremos a funcionar no próximo horário de atendimento.";
 }
 
 function updateBusinessStatus() {
@@ -427,20 +594,15 @@ function updateBusinessStatus() {
     notice.classList.remove("visible");
     notice.textContent = "";
   } else {
-    const now = getSaoPauloTime();
-    const returnMessage = now.hour < OPEN_HOUR
-      ? "Voltaremos a funcionar hoje às 18:00."
-      : "Voltaremos a funcionar amanhã às 18:00.";
-
     status.textContent = "🔴 Estamos fechados no momento.";
-    notice.textContent = returnMessage + " Não estamos recebendo pedidos agora.";
+    notice.textContent = getNextOpeningMessage() + " Não estamos recebendo pedidos agora.";
     notice.classList.add("visible");
   }
 
   // Atualiza os controles de compra conforme o horário.
   document.querySelectorAll(".product button").forEach(button => {
     button.disabled = !isOpen;
-    button.textContent = isOpen ? "Adicionar ao carrinho" : "Fechado no momento";
+    button.textContent = isOpen ? "Personalizar e adicionar" : "Fechado no momento";
   });
 
   const checkoutButton = document.querySelector("#order-form button[type='submit']");
@@ -462,6 +624,8 @@ function updateBusinessStatus() {
   document.querySelectorAll("#cart .cart-actions button").forEach(button => {
     button.disabled = !isOpen;
   });
+  const customizeButton = document.getElementById("confirm-customize");
+  if (customizeButton) customizeButton.disabled = !isOpen;
 }
 
 function showCartToast(productName) {
@@ -485,93 +649,149 @@ const money = value => value.toLocaleString("pt-BR", {
 // MOSTRAR PRODUTOS
 // ======================================
 
-function renderProducts() {
+let selectedCategory = "Todos";
+let productBeingCustomized = null;
+let customizationDraft = null;
 
-  const container = document.getElementById("products");
+function renderCategories() {
+  const categories = ["Todos", ...new Set(products.map(product => product.category))];
+  const container = document.getElementById("category-list");
   container.innerHTML = "";
-
-  products.forEach(product => {
-
-    const card = document.createElement("article");
-    card.className = "product";
-
-    card.innerHTML = `
-      <img src="${product.image}" alt="${product.name}">
-      <h3>${product.emoji} ${product.name}</h3>
-      <p>${product.description}</p>
-      <strong>${money(product.price)}</strong>
-      <button type="button" data-id="${product.id}">
-        Adicionar ao carrinho
-      </button>
-    `;
-
-    card.querySelector("button").addEventListener("click", () => {
-      addToCart(product.id);
+  categories.forEach(category => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = category;
+    button.classList.toggle("active", selectedCategory === category);
+    button.addEventListener("click", () => {
+      selectedCategory = category;
+      renderCategories();
+      applyProductFilters();
     });
-
-    container.appendChild(card);
+    container.appendChild(button);
   });
 }
 
-// ======================================
-// ADICIONAR AO CARRINHO
-// ======================================
+function applyProductFilters() {
+  const term = document.getElementById("product-search").value.trim().toLocaleLowerCase("pt-BR");
+  document.querySelectorAll(".product").forEach(card => {
+    const product = products.find(item => item.id === Number(card.dataset.id));
+    const matchesCategory = selectedCategory === "Todos" || product.category === selectedCategory;
+    const matchesSearch = card.textContent.toLocaleLowerCase("pt-BR").includes(term);
+    card.style.display = matchesCategory && matchesSearch ? "" : "none";
+  });
+}
 
-function addToCart(id) {
+function renderProducts() {
+  const container = document.getElementById("products");
+  container.innerHTML = "";
+  products.forEach(product => {
+    const card = document.createElement("article");
+    card.className = "product";
+    card.dataset.id = product.id;
+    card.innerHTML = `
+      <img src="${product.image}" alt="${product.name}" loading="lazy">
+      <span class="product-category">${product.category}</span>
+      <h3>${product.emoji} ${product.name}</h3>
+      <p>${product.description}</p>
+      <strong>${money(product.price)}</strong>
+      <button type="button" data-id="${product.id}">Personalizar e adicionar</button>
+    `;
+    const productImage = card.querySelector("img");
+    productImage.addEventListener("error", () => {
+      const fallback = document.createElement("div");
+      fallback.className = "product-image-fallback";
+      fallback.setAttribute("role", "img");
+      fallback.setAttribute("aria-label", "Imagem ilustrativa de " + product.name);
+      fallback.textContent = product.emoji;
+      productImage.replaceWith(fallback);
+    }, { once: true });
+    card.querySelector("button").addEventListener("click", () => openCustomize(product.id));
+    container.appendChild(card);
+  });
+  renderCategories();
+  applyProductFilters();
+}
 
+function openCustomize(id) {
   if (!isBusinessOpen()) {
     updateBusinessStatus();
-    alert("Estamos fechados no momento. Voltaremos a funcionar " +
-      (getSaoPauloTime().hour < OPEN_HOUR ? "hoje" : "amanhã") + " às 18:00.");
+    alert("Estamos fechados no momento. " + getNextOpeningMessage());
     return;
   }
-
-  const productAdded = products.find(product => product.id === id);
-  if (!productAdded) return;
-
-  const item = cart.find(product => product.id === id);
-
-  if (item) {
-    item.quantity++;
-  } else {
-    cart.push({ id, quantity: 1 });
+  productBeingCustomized = products.find(product => product.id === id);
+  if (!productBeingCustomized) return;
+  customizationDraft = { extras: [], removed: [], note: "" };
+  document.getElementById("customize-title").textContent = productBeingCustomized.emoji + " " + productBeingCustomized.name;
+  document.getElementById("customize-product-description").textContent = "Preço base: " + money(productBeingCustomized.price) + ". Escolha como deseja receber seu produto.";
+  const options = document.getElementById("customize-options");
+  options.innerHTML = "";
+  if (productBeingCustomized.extras.length) {
+    const group = document.createElement("div"); group.className = "option-group";
+    group.innerHTML = "<h3>➕ Adicionar extras</h3>";
+    productBeingCustomized.extras.forEach((extra, index) => {
+      const label = document.createElement("label"); label.className = "option";
+      label.innerHTML = `<input type="checkbox" data-extra="${index}"> ${extra.name} (+${money(extra.price)})`;
+      group.appendChild(label);
+    });
+    options.appendChild(group);
   }
-
-  renderCart();
-  showCartToast(productAdded.name);
+  if (productBeingCustomized.ingredients.length) {
+    const group = document.createElement("div"); group.className = "option-group";
+    group.innerHTML = "<h3>➖ Retirar ingredientes</h3>";
+    productBeingCustomized.ingredients.forEach((ingredient, index) => {
+      const label = document.createElement("label"); label.className = "option";
+      label.innerHTML = `<input type="checkbox" data-remove="${index}"> Sem ${ingredient}`;
+      group.appendChild(label);
+    });
+    options.appendChild(group);
+  }
+  const note = document.createElement("div"); note.className = "option-group";
+  note.innerHTML = '<h3>📝 Observação deste item</h3><textarea id="item-note" maxlength="180" placeholder="Ex.: bem passado, pouco molho..."></textarea>';
+  options.appendChild(note);
+  document.getElementById("customize-overlay").classList.add("open");
+  document.getElementById("customize-overlay").setAttribute("aria-hidden", "false");
 }
+
+function closeCustomize() {
+  document.getElementById("customize-overlay").classList.remove("open");
+  document.getElementById("customize-overlay").setAttribute("aria-hidden", "true");
+}
+
+document.getElementById("cancel-customize").addEventListener("click", closeCustomize);
+document.getElementById("customize-overlay").addEventListener("click", event => {
+  if (event.target.id === "customize-overlay") closeCustomize();
+});
+document.getElementById("confirm-customize").addEventListener("click", () => {
+  if (!productBeingCustomized || !isBusinessOpen()) return;
+  const extras = [...document.querySelectorAll("[data-extra]:checked")].map(input => productBeingCustomized.extras[Number(input.dataset.extra)]);
+  const removed = [...document.querySelectorAll("[data-remove]:checked")].map(input => productBeingCustomized.ingredients[Number(input.dataset.remove)]);
+  const note = document.getElementById("item-note").value.trim();
+  const optionKey = JSON.stringify({ extras: extras.map(x => x.name).sort(), removed: [...removed].sort(), note });
+  const existing = cart.find(item => item.id === productBeingCustomized.id && item.optionKey === optionKey);
+  if (existing) existing.quantity++;
+  else cart.push({ id: productBeingCustomized.id, quantity: 1, extras: extras.map(x => ({ name: x.name, price: x.price })), removed, note, optionKey });
+  renderCart();
+  closeCustomize();
+  showCartToast(productBeingCustomized.name + " adicionado");
+  openCart();
+});
 
 // ======================================
 // ALTERAR QUANTIDADE
 // ======================================
 
-function changeQuantity(id, amount) {
-
+function changeQuantity(index, amount) {
   if (!isBusinessOpen()) return;
-
-  const item = cart.find(product => product.id === id);
-
+  const item = cart[index];
   if (!item) return;
-
   item.quantity += amount;
-
-  if (item.quantity <= 0) {
-    cart = cart.filter(product => product.id !== id);
-  }
-
+  if (item.quantity <= 0) cart.splice(index, 1);
   renderCart();
 }
 
-// ======================================
-// REMOVER PRODUTO
-// ======================================
-
-function removeFromCart(id) {
-
+function removeFromCart(index) {
   if (!isBusinessOpen()) return;
-
-  cart = cart.filter(product => product.id !== id);
-
+  cart.splice(index, 1);
   renderCart();
 }
 
@@ -579,75 +799,54 @@ function removeFromCart(id) {
 // ATUALIZAR CARRINHO
 // ======================================
 
+function itemUnitPrice(item) {
+  const product = products.find(p => p.id === item.id);
+  return product.price + (item.extras || []).reduce((sum, extra) => sum + Number(extra.price || 0), 0);
+}
+
+function itemDescription(item) {
+  const parts = [];
+  if (item.extras && item.extras.length) parts.push("Extras: " + item.extras.map(extra => extra.name).join(", "));
+  if (item.removed && item.removed.length) parts.push("Sem: " + item.removed.join(", "));
+  if (item.note) parts.push("Obs.: " + item.note);
+  return parts.join(" | ");
+}
+
 function renderCart() {
-
   const container = document.getElementById("cart-items");
-
-  const count = cart.reduce(
-    (sum, item) => sum + item.quantity, 0
-  );
-
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   document.getElementById("count").textContent = count;
-
+  document.getElementById("header-count").textContent = count;
   if (cart.length === 0) {
-
-    container.innerHTML =
-      '<p class="empty">Seu carrinho está vazio.</p>';
-
+    container.innerHTML = '<p class="empty">Seu carrinho está vazio.</p>';
     document.getElementById("total").textContent = money(0);
-
     return;
   }
-
   let total = 0;
-
   container.innerHTML = "";
-
-  cart.forEach(item => {
-
+  cart.forEach((item, index) => {
     const product = products.find(p => p.id === item.id);
-
-    const subtotal = product.price * item.quantity;
-
+    if (!product) return;
+    const unit = itemUnitPrice(item);
+    const subtotal = unit * item.quantity;
     total += subtotal;
-
-    const row = document.createElement("div");
-    row.className = "cart-item";
-
+    const row = document.createElement("div"); row.className = "cart-item";
+    const description = itemDescription(item);
     row.innerHTML = `
-      <div>
-        <strong>${product.emoji} ${product.name}</strong>
-        <p>${money(subtotal)}</p>
-      </div>
-
+      <div><strong>${product.emoji} ${product.name}</strong>
+      ${description ? `<small>${escapePrint(description)}</small>` : ""}
+      <p>${money(unit)} cada · ${money(subtotal)}</p></div>
       <div class="cart-actions">
-
-        <button type="button" class="remove"
-          data-action="minus">−</button>
-
+        <button type="button" class="remove" data-action="minus">−</button>
         <span>${item.quantity}</span>
-
-        <button type="button"
-          data-action="plus">+</button>
-
-        <button type="button" class="remove"
-          data-action="delete">Excluir</button>
-
-      </div>
-    `;
-
-    row.querySelector('[data-action="minus"]')
-      .addEventListener("click", () => changeQuantity(item.id, -1));
-
-    row.querySelector('[data-action="plus"]')
-      .addEventListener("click", () => changeQuantity(item.id, 1));
-
-    row.querySelector('[data-action="delete"]')
-      .addEventListener("click", () => removeFromCart(item.id));
-
+        <button type="button" data-action="plus">+</button>
+        <button type="button" class="remove" data-action="delete">Excluir</button>
+      </div>`;
+    row.querySelector('[data-action="minus"]').addEventListener("click", () => changeQuantity(index, -1));
+    row.querySelector('[data-action="plus"]').addEventListener("click", () => changeQuantity(index, 1));
+    row.querySelector('[data-action="delete"]').addEventListener("click", () => removeFromCart(index));
     container.appendChild(row);
   });
-
   document.getElementById("total").textContent = money(total);
 }
 
@@ -658,6 +857,175 @@ function renderCart() {
 const delivery = document.getElementById("delivery");
 const address = document.getElementById("address");
 const addressField = document.getElementById("address-field");
+
+const payment = document.getElementById("payment");
+const changeField = document.getElementById("change-field");
+const changeFor = document.getElementById("change-for");
+const cartOverlay = document.getElementById("cart-overlay");
+const repeatOrderButton = document.getElementById("repeat-order");
+
+function openCart() {
+  cartOverlay.classList.add("open");
+  cartOverlay.setAttribute("aria-hidden", "false");
+  document.body.classList.add("drawer-open");
+}
+function closeCart() {
+  cartOverlay.classList.remove("open");
+  cartOverlay.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("drawer-open");
+}
+document.getElementById("open-cart").addEventListener("click", openCart);
+document.getElementById("close-cart").addEventListener("click", closeCart);
+cartOverlay.addEventListener("click", event => {
+  if (event.target === cartOverlay) closeCart();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeCart();
+});
+
+payment.addEventListener("change", () => {
+  const isCash = payment.value === "Dinheiro";
+  changeField.style.display = isCash ? "block" : "none";
+  if (!isCash) changeFor.value = "";
+});
+
+function readOrderHistory() {
+  try {
+    const history = JSON.parse(localStorage.getItem("saborDaCasaOrderHistory") || "[]");
+    return Array.isArray(history) ? history : [];
+  } catch (error) { return []; }
+}
+
+function updateRepeatOrderButton() {
+  const history = readOrderHistory();
+  repeatOrderButton.hidden = history.length === 0;
+  renderOrderHistory();
+}
+
+function renderOrderHistory() {
+  const container = document.getElementById("history-list");
+  const history = readOrderHistory();
+  if (!history.length) {
+    container.innerHTML = '<p class="history-muted">Os pedidos que você finalizar pelo WhatsApp aparecerão aqui neste dispositivo.</p>';
+    return;
+  }
+  container.innerHTML = "";
+  history.slice(0, 5).forEach(order => {
+    const date = new Date(order.createdAt);
+    const dateText = isNaN(date.getTime()) ? "Pedido anterior" : date.toLocaleString("pt-BR");
+    const total = Number(order.total || 0);
+    const block = document.createElement("div"); block.className = "history-order";
+    block.innerHTML = `<strong>${dateText}</strong><p>${(order.items || []).length} tipo(s) de produto · ${money(total)}</p><p class="history-muted">${escapePrint(order.delivery || "") } · ${escapePrint(order.payment || "")}</p><button type="button">🔁 Repetir este pedido</button>`;
+    block.querySelector("button").addEventListener("click", () => loadPreviousOrder(order));
+    container.appendChild(block);
+  });
+}
+
+function loadPreviousOrder(previous) {
+  if (!isBusinessOpen()) {
+    updateBusinessStatus();
+    alert("Estamos fechados no momento. " + getNextOpeningMessage());
+    return;
+  }
+  cart = (previous.items || []).filter(saved => products.some(product => product.id === saved.id))
+    .map(saved => ({
+      id: saved.id, quantity: Math.max(1, Number(saved.quantity) || 1),
+      extras: Array.isArray(saved.extras) ? saved.extras : [],
+      removed: Array.isArray(saved.removed) ? saved.removed : [],
+      note: saved.note || "", optionKey: saved.optionKey || ""
+    }));
+  if (!cart.length) { alert("Os produtos desse pedido não estão disponíveis no cardápio atual."); return; }
+  renderCart();
+  if (previous.customer) document.getElementById("customer").value = previous.customer;
+  if (previous.phone) document.getElementById("phone").value = previous.phone;
+  if (previous.delivery) delivery.value = previous.delivery;
+  updateDelivery();
+  if (previous.address) address.value = previous.address;
+  if (previous.notes) document.getElementById("notes").value = previous.notes;
+  if (previous.payment) payment.value = previous.payment;
+  payment.dispatchEvent(new Event("change"));
+  if (previous.changeFor) changeFor.value = previous.changeFor;
+  openCart();
+  showCartToast("Pedido anterior carregado");
+}
+
+repeatOrderButton.addEventListener("click", () => {
+  const history = readOrderHistory();
+  if (history.length) loadPreviousOrder(history[0]);
+});
+document.getElementById("clear-history").addEventListener("click", () => {
+  if (!readOrderHistory().length) return;
+  if (!confirm("Deseja apagar o histórico de pedidos salvo neste navegador?")) return;
+  localStorage.removeItem("saborDaCasaOrderHistory");
+  updateRepeatOrderButton();
+});
+
+document.getElementById("product-search").addEventListener("input", applyProductFilters);
+document.getElementById("clear-search").addEventListener("click", () => {
+  document.getElementById("product-search").value = "";
+  applyProductFilters();
+});
+
+const phoneInput = document.getElementById("phone");
+phoneInput.addEventListener("input", () => {
+  let digits = phoneInput.value.replace(/\D/g, "").slice(0, 11);
+  if (digits.length > 10) digits = digits.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "($1) $2-$3");
+  else if (digits.length > 6) digits = digits.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, "($1) $2-$3");
+  else if (digits.length > 2) digits = digits.replace(/^(\d{2})(\d+)/, "($1) $2");
+  phoneInput.value = digits;
+});
+
+document.getElementById("print-order").addEventListener("click", printCurrentOrder);
+
+function printCurrentOrder() {
+  if (!cart.length) {
+    alert("Adicione pelo menos um produto antes de imprimir.");
+    return;
+  }
+  const customerName = document.getElementById("customer").value.trim() || "Não informado";
+  const orderType = delivery.value;
+  const paymentType = payment.value;
+  const addressText = orderType === "Entrega"
+    ? (address.value.trim() || "Não informado") : "Retirada no local";
+  const noteText = document.getElementById("notes").value.trim() || "Nenhuma";
+  const changeText = paymentType === "Dinheiro" && changeFor.value
+    ? "Troco para: " + money(Number(changeFor.value)) : "Não se aplica";
+
+  let total = 0;
+  let rows = "";
+  cart.forEach(item => {
+    const product = products.find(p => p.id === item.id);
+    if (!product) return;
+    const subtotal = itemUnitPrice(item) * item.quantity;
+    total += subtotal;
+    rows += `<tr><td>${product.name} × ${item.quantity}${itemDescription(item) ? "<br>" + escapePrint(itemDescription(item)) : ""}</td><td style="text-align:right">${money(subtotal)}</td></tr>`;
+  });
+
+  document.getElementById("print-area").innerHTML = `
+    <h1>🍔 SABOR DA CASA — PEDIDO</h1>
+    <p><strong>Cliente:</strong> ${escapePrint(customerName)}</p>
+    <p><strong>Telefone:</strong> ${escapePrint(document.getElementById("phone").value || "Não informado")}</p>
+    <p><strong>Modalidade:</strong> ${escapePrint(orderType)}</p>
+    <p><strong>Endereço:</strong> ${escapePrint(addressText)}</p>
+    <p><strong>Pagamento:</strong> ${escapePrint(paymentType)}</p>
+    <p><strong>${escapePrint(changeText)}</strong></p>
+    <div class="print-divider"></div>
+    <h3>ITENS DO PEDIDO</h3>
+    <table>${rows}</table>
+    <p class="print-total">TOTAL: ${money(total)}</p>
+    <div class="print-divider"></div>
+    <p><strong>Observações:</strong> ${escapePrint(noteText)}</p>
+    <p style="margin-top:24px;font-size:12px">Pedido gerado pelo cardápio online.</p>
+  `;
+  window.print();
+}
+
+function escapePrint(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[character]));
+}
+
 
 function updateDelivery() {
 
@@ -687,10 +1055,7 @@ document.getElementById("order-form")
 
     if (!isBusinessOpen()) {
       updateBusinessStatus();
-      alert("Estamos fechados no momento. Não estamos recebendo pedidos. " +
-        (getSaoPauloTime().hour < OPEN_HOUR
-          ? "Voltaremos hoje às 18:00."
-          : "Voltaremos amanhã às 18:00."));
+      alert("Estamos fechados no momento. Não estamos recebendo pedidos. " + getNextOpeningMessage());
       return;
     }
 
@@ -702,12 +1067,26 @@ document.getElementById("order-form")
     }
 
     const name = document.getElementById("customer").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const phoneDigits = phone.replace(/\D/g, "");
+    if (phoneDigits.length !== 10 && phoneDigits.length !== 11) {
+      alert("Informe um telefone válido com DDD (10 ou 11 números).");
+      document.getElementById("phone").focus();
+      return;
+    }
 
     const type = delivery.value;
 
     const customerAddress = address.value.trim();
+    if (type === "Entrega" && customerAddress.length < 8) {
+      alert("Informe o endereço completo, com rua, número e bairro.");
+      address.focus();
+      return;
+    }
 
     const notes = document.getElementById("notes").value.trim();
+    const paymentType = payment.value;
+    const cashChange = paymentType === "Dinheiro" ? changeFor.value.trim() : "";
 
     let total = 0;
 
@@ -716,8 +1095,13 @@ document.getElementById("order-form")
     let message = "🍔 *NOVO PEDIDO - SABOR DA CASA*\n\n";
 
     message += "👤 *Cliente:* " + name + "\n";
+    message += "📞 *Telefone:* " + phone + "\n";
 
     message += "🛵 *Modalidade:* " + type + "\n";
+    message += "💳 *Pagamento:* " + paymentType + "\n";
+    if (paymentType === "Dinheiro" && cashChange) {
+      message += "💵 *Troco para:* " + money(Number(cashChange)) + "\n";
+    }
 
     if (type === "Entrega") {
 
@@ -737,7 +1121,7 @@ document.getElementById("order-form")
 
       const product = products.find(p => p.id === item.id);
 
-      const subtotal = product.price * item.quantity;
+      const subtotal = itemUnitPrice(item) * item.quantity;
 
       total += subtotal;
 
@@ -745,6 +1129,9 @@ document.getElementById("order-form")
 
       message += "   Quantidade: " + item.quantity + "\n";
 
+      if (item.extras && item.extras.length) message += "   Extras: " + item.extras.map(extra => extra.name).join(", ") + "\n";
+      if (item.removed && item.removed.length) message += "   Sem: " + item.removed.join(", ") + "\n";
+      if (item.note) message += "   Observação: " + item.note + "\n";
       message += "   Subtotal: " + money(subtotal) + "\n";
 
     });
@@ -771,6 +1158,20 @@ document.getElementById("order-form")
 
     message += "\nAguardo a confirmação do pedido!";
 
+    // SALVAR O PEDIDO NO HISTORICO LOCAL DESTE NAVEGADOR
+    try {
+      const history = readOrderHistory();
+      history.unshift({
+        createdAt: new Date().toISOString(), items: JSON.parse(JSON.stringify(cart)),
+        customer: name, phone: phone, delivery: type, address: customerAddress,
+        notes: notes, payment: paymentType, changeFor: cashChange, total: total
+      });
+      localStorage.setItem("saborDaCasaOrderHistory", JSON.stringify(history.slice(0, 20)));
+      updateRepeatOrderButton();
+    } catch (error) {
+      console.warn("Não foi possível salvar o histórico neste navegador.", error);
+    }
+
     // ABRIR WHATSAPP
 
     const url = "https://wa.me/" + whatsapp +
@@ -788,6 +1189,7 @@ renderProducts();
 
 renderCart();
 updateBusinessStatus();
+updateRepeatOrderButton();
 
 // Atualiza automaticamente quando o horário de funcionamento mudar.
 setInterval(updateBusinessStatus, 30000);
